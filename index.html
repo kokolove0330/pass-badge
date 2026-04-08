@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>전환기 PASS 배지</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', -apple-system, sans-serif; background: #f3f4f6; min-height: 100vh; }
+
+  header { background: #1e3a5f; color: white; padding: 16px 20px; text-align: center; }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  header p { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+
+  /* 입력 화면 */
+  .input-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 16px; }
+  .input-card h2 { font-size: 15px; font-weight: 600; color: #1e3a5f; margin-bottom: 16px; }
+  .input-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .input-row input { flex: 1; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 12px 14px; font-size: 15px; outline: none; transition: border-color 0.2s; }
+  .input-row input:focus { border-color: #1e3a5f; }
+  .btn-confirm { width: 100%; background: #1e3a5f; color: white; border: none; border-radius: 10px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-confirm:hover { background: #152d4a; }
+
+  /* 배지 섹션 */
+  .badge-section { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); margin-bottom: 16px; }
+  .badge-section h2 { font-size: 14px; color: #6b7280; margin-bottom: 16px; text-align: center; }
+  .badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+  /* 배지 */
+  .badge-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .badge { width: 130px; height: 130px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border: 4px solid; transition: all 0.4s; }
+  .badge.locked { background: #f3f4f6; border-color: #d1d5db; }
+  .badge.locked .badge-inner { opacity: 0.2; filter: grayscale(1); }
+  .badge.unlocked { box-shadow: 0 0 0 6px rgba(255,255,255,0.8), 0 0 0 8px currentColor; }
+  .badge.unlocked.stamp-anim { animation: stamp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+  @keyframes stamp {
+    0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
+    70% { transform: scale(1.1) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  /* 배지별 색상 */
+  .badge-C { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+  .badge-O { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+  .badge-D { border-color: #dc2626; color: #dc2626; background: #fef2f2; }
+  .badge-E { border-color: #7c3aed; color: #7c3aed; background: #f5f3ff; }
+
+  .badge-C.locked, .badge-O.locked, .badge-D.locked, .badge-E.locked {
+    background: #f3f4f6; border-color: #d1d5db; color: #9ca3af;
+  }
+
+  .badge-inner { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .badge-pass { font-size: 22px; font-weight: 800; letter-spacing: 2px; line-height: 1; }
+  .badge-line { width: 60px; height: 1.5px; background: currentColor; margin: 3px 0; opacity: 0.6; }
+  .badge-proj { font-size: 11px; font-weight: 700; letter-spacing: 1px; opacity: 0.9; }
+  .badge-check { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; background: currentColor; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+  .badge-check svg { width: 12px; height: 12px; stroke: white; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .badge-lock { font-size: 22px; opacity: 0.3; }
+
+  .badge-name { font-size: 12px; font-weight: 600; color: #374151; }
+  .badge-status { font-size: 11px; color: #9ca3af; }
+  .badge-status.done { color: #16a34a; font-weight: 600; }
+
+  /* 진행 바 */
+  .progress-wrap { background: white; border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 16px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: #6b7280; margin-bottom: 8px; }
+  .progress-bar { height: 8px; background: #e5e7eb; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #2563eb); border-radius: 99px; transition: width 0.6s ease; }
+
+  /* 완료 화면 */
+  .complete-card { background: white; border-radius: 16px; padding: 32px 24px; box-shadow: 0 2px 16px rgba(0,0,0,0.1); text-align: center; display: none; }
+  .complete-card.show { display: block; animation: fadeIn 0.6s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .complete-emoji { font-size: 56px; margin-bottom: 16px; }
+  .complete-title { font-size: 20px; font-weight: 700; color: #1e3a5f; margin-bottom: 12px; line-height: 1.4; }
+  .complete-msg { font-size: 14px; color: #4b5563; line-height: 1.8; }
+  .complete-badges { display: flex; justify-content: center; gap: 8px; margin: 20px 0; }
+  .mini-badge { width: 40px; height: 40px; border-radius: 50%; border: 3px solid; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+
+  /* 알림 토스트 */
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1e3a5f; color: white; padding: 12px 24px; border-radius: 99px; font-size: 14px; font-weight: 500; opacity: 0; transition: all 0.35s; z-index: 100; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 관리자 버튼 */
+  .admin-btn { display: block; text-align: center; color: #9ca3af; font-size: 12px; margin-top: 8px; cursor: pointer; text-decoration: underline; }
+
+  /* 관리자 모달 */
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
+  .modal-bg.show { display: flex; }
+  .modal { background: white; border-radius: 16px; padding: 24px; width: 90%; max-width: 400px; max-height: 85vh; overflow-y: auto; }
+  .modal h2 { font-size: 16px; font-weight: 700; color: #1e3a5f; margin-bottom: 16px; }
+  .modal-close { float: right; background: none; border: none; font-size: 20px; cursor: pointer; color: #6b7280; }
+
+  .admin-input-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .admin-input-row input { flex: 1; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; font-size: 14px; outline: none; }
+  .admin-input-row input:focus { border-color: #1e3a5f; }
+  .btn-admin { background: #1e3a5f; color: white; border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  .student-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .student-table th { background: #f9fafb; color: #6b7280; font-weight: 600; padding: 8px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+  .student-table td { padding: 8px 10px; border-bottom: 0.5px solid #f3f4f6; color: #374151; }
+  .badge-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 1px; }
+  .dot-C { background: #16a34a; } .dot-O { background: #2563eb; } .dot-D { background: #dc2626; } .dot-E { background: #7c3aed; }
+  .dot-empty { background: #e5e7eb; }
+
+  .btn-reset { background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; margin-top: 16px; width: 100%; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 QR-CODE 도덕 프로젝트로 전환기 PASS 역량 함양</h1>
+  <p>4개의 배지를 모두 모아보세요!</p>
+</header>
+
+<div class="container">
+
+  <!-- 입력 카드 -->
+  <div class="input-card" id="inputCard">
+    <h2>👤 나의 정보 입력</h2>
+    <div class="input-row">
+      <input type="text" id="nameInput" placeholder="이름" maxlength="10">
+      <input type="number" id="numInput" placeholder="번호" min="1" max="99" style="max-width:90px;">
+    </div>
+    <button class="btn-confirm" onclick="confirmUser()">확인 및 배지 확인</button>
+  </div>
+
+  <!-- 진행 바 -->
+  <div class="progress-wrap" id="progressWrap" style="display:none;">
+    <div class="progress-label">
+      <span id="progressName">-</span>
+      <span id="progressCount">0 / 4</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- 배지 그리드 -->
+  <div class="badge-section" id="badgeSection" style="display:none;">
+    <h2>수집한 배지</h2>
+    <div class="badge-grid" id="badgeGrid"></div>
+  </div>
+
+  <!-- 완료 카드 -->
+  <div class="complete-card" id="completeCard">
+    <div class="complete-emoji">🏆</div>
+    <div class="complete-title">축하합니다!<br>전환기 PASS 역량 완전 달성!</div>
+    <div class="complete-badges">
+      <div class="mini-badge" style="border-color:#16a34a;color:#16a34a;">C</div>
+      <div class="mini-badge" style="border-color:#2563eb;color:#2563eb;">O</div>
+      <div class="mini-badge" style="border-color:#dc2626;color:#dc2626;">D</div>
+      <div class="mini-badge" style="border-color:#7c3aed;color:#7c3aed;">E</div>
+    </div>
+    <div class="complete-msg">
+      C·O·D·E 프로젝트를 모두 완수한 당신,<br>
+      이제 중학교라는 새로운 무대에 설 준비가 되었습니다! 💪<br><br>
+      앞으로 펼쳐질 도전들을 멋지게 헤쳐나갈<br>
+      <strong>진짜 실력과 용기</strong>를 이미 갖추었어요. 🌟<br><br>
+      <strong>당신의 중학교 생활을 응원합니다! 🚀</strong>
+    </div>
+  </div>
+
+  <span class="admin-btn" onclick="openAdminLogin()">관리자</span>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast"></div>
+
+<!-- 관리자 로그인 모달 -->
+<div class="modal-bg" id="adminLoginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('adminLoginModal')">×</button>
+    <h2>🔒 관리자 로그인</h2>
+    <div class="admin-input-row">
+      <input type="password" id="pwInput" placeholder="비밀번호" onkeydown="if(event.key==='Enter')checkPw()">
+      <button class="btn-admin" onclick="checkPw()">확인</button>
+    </div>
+    <p id="pwError" style="color:#dc2626;font-size:13px;display:none;">비밀번호가 틀렸습니다.</p>
+  </div>
+</div>
+
+<!-- 관리자 현황 모달 -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('adminModal')">×</button>
+    <h2>📊 배지 수집 현황</h2>
+    <div id="adminContent"></div>
+    <button class="btn-reset" onclick="resetAll()">⚠️ 전체 데이터 초기화</button>
+  </div>
+</div>
+
+<script>
+const BADGES = [
+  { id: 'C', name: 'C프로젝트', color: '#16a34a', bg: '#f0fdf4' },
+  { id: 'O', name: 'O프로젝트', color: '#2563eb', bg: '#eff6ff' },
+  { id: 'D', name: 'D프로젝트', color: '#dc2626', bg: '#fef2f2' },
+  { id: 'E', name: 'E프로젝트', color: '#7c3aed', bg: '#f5f3ff' },
+];
+const ADMIN_PW = '6435';
+const STORAGE_KEY = 'pass_badge_data';
+
+let currentUser = null;
+
+function getData() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch(e) { return {}; }
+}
+
+function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+function getUserKey(name, num) { return `${name}_${num}`; }
+
+function getUserBadges(name, num) {
+  const d = getData();
+  return d[getUserKey(name, num)] || [];
+}
+
+function confirmUser() {
+  const name = document.getElementById('nameInput').value.trim();
+  const num = document.getElementById('numInput').value.trim();
+  if (!name || !num) { showToast('이름과 번호를 모두 입력해주세요.'); return; }
+  currentUser = { name, num };
+
+  const urlBadge = new URLSearchParams(location.search).get('badge');
+  if (urlBadge && ['C','O','D','E'].includes(urlBadge.toUpperCase())) {
+    awardBadge(urlBadge.toUpperCase());
+  }
+
+  renderBadges();
+}
+
+function awardBadge(badgeId) {
+  const { name, num } = currentUser;
+  const key = getUserKey(name, num);
+  const d = getData();
+  if (!d[key]) d[key] = [];
+  if (!d[key].includes(badgeId)) {
+    d[key].push(badgeId);
+    saveData(d);
+    showToast(`${badgeId}프로젝트 배지 획득! 🎉`);
+  }
+}
+
+function renderBadges() {
+  const { name, num } = currentUser;
+  const collected = getUserBadges(name, num);
+
+  document.getElementById('inputCard').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('badgeSection').style.display = 'block';
+
+  document.getElementById('progressName').textContent = `${name} (${num}번)`;
+  document.getElementById('progressCount').textContent = `${collected.length} / 4`;
+  document.getElementById('progressFill').style.width = `${(collected.length / 4) * 100}%`;
+
+  const grid = document.getElementById('badgeGrid');
+  grid.innerHTML = '';
+
+  BADGES.forEach(b => {
+    const has = collected.includes(b.id);
+    const wrap = document.createElement('div');
+    wrap.className = 'badge-wrap';
+    wrap.innerHTML = `
+      <div class="badge badge-${b.id} ${has ? 'unlocked' : 'locked'} ${has ? 'stamp-anim' : ''}" style="${has ? `color:${b.color};` : ''}">
+        <div class="badge-inner">
+          ${has ? `
+            <div class="badge-check"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg></div>
+            <div class="badge-pass" style="color:${b.color}">PASS</div>
+            <div class="badge-line" style="background:${b.color}"></div>
+            <div class="badge-proj" style="color:${b.color}">${b.id} PROJECT</div>
+          ` : `
+            <div class="badge-lock">🔒</div>
+          `}
+        </div>
+      </div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-status ${has ? 'done' : ''}">${has ? '✔ 획득완료' : '미획득'}</div>
+    `;
+    grid.appendChild(wrap);
+  });
+
+  if (collected.length === 4) {
+    const cc = document.getElementById('completeCard');
+    cc.classList.add('show');
+    cc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function openAdminLogin() {
+  document.getElementById('pwInput').value = '';
+  document.getElementById('pwError').style.display = 'none';
+  document.getElementById('adminLoginModal').classList.add('show');
+}
+
+function checkPw() {
+  if (document.getElementById('pwInput').value === ADMIN_PW) {
+    closeModal('adminLoginModal');
+    openAdmin();
+  } else {
+    document.getElementById('pwError').style.display = 'block';
+  }
+}
+
+function openAdmin() {
+  const d = getData();
+  const modal = document.getElementById('adminModal');
+  const content = document.getElementById('adminContent');
+
+  const keys = Object.keys(d);
+  if (keys.length === 0) {
+    content.innerHTML = '<p style="color:#6b7280;font-size:14px;text-align:center;padding:20px 0;">아직 수집한 학생이 없습니다.</p>';
+  } else {
+    const sorted = keys.map(k => {
+      const parts = k.split('_');
+      const num = parseInt(parts[parts.length - 1]) || 0;
+      const name = parts.slice(0, -1).join('_');
+      return { key: k, name, num, badges: d[k] };
+    }).sort((a, b) => a.num - b.num);
+
+    let html = `<table class="student-table">
+      <thead><tr><th>이름</th><th>번호</th><th>배지</th><th>수량</th></tr></thead><tbody>`;
+    sorted.forEach(s => {
+      const dots = ['C','O','D','E'].map(id =>
+        `<span class="badge-dot ${s.badges.includes(id) ? 'dot-'+id : 'dot-empty'}"></span>`
+      ).join('');
+      html += `<tr>
+        <td>${s.name}</td>
+        <td>${s.num}번</td>
+        <td>${dots}</td>
+        <td style="font-weight:600;color:${s.badges.length===4?'#16a34a':'#374151'}">${s.badges.length}/4</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    html += `<p style="margin-top:12px;font-size:12px;color:#9ca3af;">총 ${keys.length}명 참여 · 완료 ${sorted.filter(s=>s.badges.length===4).length}명</p>`;
+    content.innerHTML = html;
+  }
+
+  modal.classList.add('show');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function resetAll() {
+  if (confirm('정말 모든 데이터를 초기화하시겠습니까? 되돌릴 수 없습니다.')) {
+    localStorage.removeItem(STORAGE_KEY);
+    closeModal('adminModal');
+    showToast('전체 데이터가 초기화되었습니다.');
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const urlBadge = new URLSearchParams(location.search).get('badge');
+  if (urlBadge) {
+    document.getElementById('inputCard').querySelector('h2').textContent = '👤 이름과 번호를 입력하세요';
+  }
+});
+</script>
+</body>
+</html>
